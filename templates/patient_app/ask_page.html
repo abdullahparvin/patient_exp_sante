@@ -3,7 +3,7 @@
 {% load static %}
 <head>
     <meta charset="UTF-8">
-    <title>Login</title>
+    <title>Ask a Question | Santé</title>
     <link rel="stylesheet" href= "{% static 'patient_app/style.css' %}">  
 </head>
 <body>
@@ -21,36 +21,23 @@
 <h1>Ask a Question</h1>
 <br> <br>
 <div style="text-align: center;">
-<form id="submission" action="/ask" method="post">
-  {%csrf_token%}
-        <label for="message">Message:</label><br>
-        <textarea id="message" name="message" rows="10" cols="2"></textarea><br>
-        
-        <div style = "position:absolute; left:1110px; top:365px;">
-          <button type="submit">Send</button>
-          </div>
+<p>Santé provides general health information. For medical advice, consult a qualified clinician.</p>
+<p>Questions and recent chat messages go to OpenAI. Avoid names, addresses, and other identifying details.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form action="{% url 'ask' %}" method="post">
+  {% csrf_token %}
+  <label for="{{ form.message.id_for_label }}">Message</label><br>
+  {{ form.message.errors }}
+  {{ form.message }}<br>
+  <label>{{ form.include_profile }} Share my age, sex, and health conditions with OpenAI for this reply</label><br>
+  <button type="submit">Send</button>
+</form>
+<p><a href="{% url 'info' %}">Edit health profile</a></p>
+<form action="{% url 'logout' %}" method="post">
+  {% csrf_token %}
+  <button type="submit">Logout</button>
 </form>
 </div>
-<body>
-  <div style="text-align: center;">
-  <button id="logoutbutton">Logout</button>
-  </div>
-
-<script>
-    document.getElementById("submission").addEventListener("click", function() {
-        var formData = document.getElementById("message").value;
-        
-        // Update the response-container with the form data
-        document.getElementById("response-container").textContent = formData;
-        
-    });
-</script>
-  <script>
-      document.getElementById("logoutbutton").addEventListener("click", function() {
-          window.location.href = "{% url 'logout' %}";
-      });
-  </script>
-</body>
 <div>
   {% for chat in history %}
 
@@ -71,4 +58,5 @@
 {% endfor %}
 </div>
 </div>
+</body>
 </html>
